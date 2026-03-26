@@ -1,0 +1,9 @@
+# Project exclude paths
+/auth-server/target/
+/common/target/
+/feign-api/target/
+/gateway-server/target/
+/note-server/target/
+/question-server/target/
+/resource-server/target/
+/user-server/target/

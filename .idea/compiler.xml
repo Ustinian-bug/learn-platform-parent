@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="question-server" />
+        <module name="common" />
+        <module name="user-server" />
+        <module name="auth-server" />
+        <module name="resource-server" />
+        <module name="gateway-server" />
+        <module name="note-server" />
+        <module name="feign-api" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="auth-server" options="" />
+      <module name="common" options="" />
+      <module name="feign-api" options="" />
+      <module name="gateway-server" options="" />
+      <module name="note-server" options="" />
+      <module name="question-server" options="" />
+      <module name="resource-server" options="" />
+      <module name="user-server" options="" />
+    </option>
+  </component>
+</project>
