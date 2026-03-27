@@ -7,7 +7,7 @@ spring:
   cloud:
     nacos:
       discovery:
-        server-addr: 127.0.0.1:8848
+        server-addr: 192.168.20.112:8848
         username: nacos
         password: nacos
     gateway:
@@ -51,7 +51,6 @@ spring:
           filters:
             - StripPrefix=1
 
-# ????????
 management:
   endpoints:
     web:

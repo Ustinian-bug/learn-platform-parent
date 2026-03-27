@@ -15,8 +15,6 @@ spring:
         group: DEFAULT_GROUP
 # Feign 配置
 feign:
-  hystrix:
-    enabled: true
   sentinel:
     enabled: true
   client:
@@ -24,12 +22,3 @@ feign:
       default:
         connectTimeout: 10000
         readTimeout: 10000
-
-# 熔断限流
-hystrix:
-  command:
-    default:
-      execution:
-        isolation:
-          thread:
-            timeoutInMilliseconds: 10000
