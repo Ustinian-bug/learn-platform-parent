@@ -4,12 +4,6 @@ server:
 spring:
   application:
     name: gateway-server
-  cloud:
-    nacos:
-      discovery:
-        server-addr: 192.168.20.112:8848
-        username: nacos
-        password: nacos
     gateway:
       discovery:
         locator:
