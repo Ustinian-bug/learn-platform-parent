@@ -1,26 +1,21 @@
-server:
-  port: 8800
-
+# ========================
+# 开发环境配置
+# ========================
 spring:
-  application:
-    name: gateway-server
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/learn_platform?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&zeroDateTimeNumberBehavior=convertToNull
     username: root
-    password: Cmz123..
+    password: root
+    
   cloud:
     nacos:
       discovery:
         server-addr: 127.0.0.1:8848
         username: nacos
         password: nacos
-      config:
-        server-addr: 127.0.0.1:8848
-        username: nacos
-        password: nacos
-        file-extension: yml
-        group: DEFAULT_GROUP
+        enabled: true
+        
     gateway:
       discovery:
         locator:
@@ -84,15 +79,24 @@ management:
       exposure:
         include: "*"
 
-# JWT 配置
+# JWT 配置（开发环境）
 jwt:
-  secret: learn-platform-20260326-1234567890
-  expire: 604800000
+  secret: learn-platform-dev-20260326-1234567890
+  expire: 604800000  # 7 天
   
-# 不需要认证的路径
+# 不需要认证的路径（白名单）
 gateway:
   ignore:
     urls:
       - /api/auth/login
       - /api/auth/wxLogin
       - /api/auth/logout
+      - /api/auth/refreshToken
+      - /api/question/list
+      - /api/question/categories
+      - /api/question/random
+      - /api/question/count
+      - /api/question/count-by-category
+      - /api/knowledge/list
+      - /api/knowledge/categories
+      - /api/knowledge/count
