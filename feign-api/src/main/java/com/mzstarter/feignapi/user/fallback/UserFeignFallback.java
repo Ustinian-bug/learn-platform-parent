@@ -15,7 +15,17 @@ public class UserFeignFallback implements UserFeignClient {
     }
 
     @Override
+    public R<UserFeignDTO> getByUsername(String username) {
+        return R.fail(ResultCode.ERROR.getCode(), "用户服务调用失败");
+    }
+
+    @Override
     public R<Long> save(UserFeignDTO dto) {
+        return R.fail(ResultCode.ERROR.getCode(), "用户服务调用失败");
+    }
+
+    @Override
+    public R<?> update(UserFeignDTO dto) {
         return R.fail(ResultCode.ERROR.getCode(), "用户服务调用失败");
     }
 

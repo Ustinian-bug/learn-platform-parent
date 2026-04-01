@@ -1,7 +1,9 @@
 package com.mzstarter.authserver.controller;
 
+import com.mzstarter.authserver.entity.dto.AdminLoginDTO;
 import com.mzstarter.authserver.entity.dto.WxLoginDTO;
 import com.mzstarter.authserver.entity.vo.LoginVO;
+import com.mzstarter.authserver.service.AdminLoginService;
 import com.mzstarter.authserver.service.WxLoginService;
 import com.mzstarter.common.core.R;
 import com.mzstarter.common.exception.BusinessException;
@@ -28,6 +30,8 @@ public class AuthController {
     @Resource
     private WxLoginService wxLoginService;
     @Resource
+    private AdminLoginService adminLoginService;
+    @Resource
     private JwtUtil jwtUtil;
     @Resource
     private UserFeignClient userFeignClient;
@@ -41,6 +45,24 @@ public class AuthController {
             return R.fail("code不能为空");
         }
         LoginVO vo = wxLoginService.wxLogin(dto);
+        return R.ok(vo);
+    }
+
+    /**
+     * 管理员账号密码登录
+     */
+    @PostMapping("/login")
+    public R<LoginVO> adminLogin(@RequestBody AdminLoginDTO dto) {
+        LoginVO vo = adminLoginService.adminLogin(dto);
+        return R.ok(vo);
+    }
+
+    /**
+     * 获取当前登录用户信息
+     */
+    @GetMapping("/current")
+    public R<LoginVO> getCurrentUser(@RequestHeader(value = "Authorization", required = false) String token) {
+        LoginVO vo = adminLoginService.getCurrentUser(token);
         return R.ok(vo);
     }
 
