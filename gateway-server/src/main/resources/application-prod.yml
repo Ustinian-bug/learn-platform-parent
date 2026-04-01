@@ -1,0 +1,102 @@
+# ========================
+# 生产环境配置
+# ========================
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://120.55.70.96:3306/learn_platform?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+        enabled: true
+        
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+            maxAge: 3600
+      routes:
+        - id: auth-server
+          uri: lb://auth-server
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=1
+
+        - id: user-server
+          uri: lb://user-server
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=1
+
+        - id: note-server
+          uri: lb://note-server
+          predicates:
+            - Path=/api/note/**,/api/knowledge/**
+          filters:
+            - StripPrefix=1
+
+        - id: question-server
+          uri: lb://question-server
+          predicates:
+            - Path=/api/question/**
+          filters:
+            - StripPrefix=1
+
+        - id: resource-server
+          uri: lb://resource-server
+          predicates:
+            - Path=/api/resource/**
+          filters:
+            - StripPrefix=1
+
+        # Dashboard 统计接口路由到各个服务
+        - id: dashboard-stats
+          uri: lb://user-server
+          predicates:
+            - Path=/api/dashboard/**
+          filters:
+            - StripPrefix=1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+# JWT 配置（生产环境）
+jwt:
+  secret: ${JWT_SECRET:learn-platform-dev-20260326-1234567890}
+  expire: 604800000  # 7 天
+  
+# 不需要认证的路径（白名单）
+gateway:
+  ignore:
+    urls:
+      - /api/auth/login
+      - /api/auth/wxLogin
+      - /api/auth/logout
+      - /api/auth/refreshToken
+      - /api/question/list
+      - /api/question/categories
+      - /api/question/random
+      - /api/question/count
+      - /api/question/count-by-category
+      - /api/knowledge/list
+      - /api/knowledge/categories
+      - /api/knowledge/count
