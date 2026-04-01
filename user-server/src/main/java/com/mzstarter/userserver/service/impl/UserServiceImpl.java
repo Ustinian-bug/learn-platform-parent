@@ -208,6 +208,22 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         return count();
     }
 
+    @Override
+    public UserVO getMyInfo(Long userId) {
+        return getDetail(userId);
+    }
+
+    @Override
+    public void updateMyInfo(Long userId, UserDTO dto) {
+        User user = getById(userId);
+        if (user == null) throw new BusinessException("用户不存在");
+        if (StringUtils.hasText(dto.getNickname())) user.setNickname(dto.getNickname());
+        if (StringUtils.hasText(dto.getAvatar()))   user.setAvatar(dto.getAvatar());
+        if (StringUtils.hasText(dto.getPhone()))    user.setPhone(dto.getPhone());
+        if (StringUtils.hasText(dto.getEmail()))    user.setEmail(dto.getEmail());
+        updateById(user);
+    }
+
     /**
      * 实体转VO
      */

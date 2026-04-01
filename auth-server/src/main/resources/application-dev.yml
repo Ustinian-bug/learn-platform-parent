@@ -18,6 +18,7 @@ mybatis-plus:
   type-aliases-package: com.mzstarter.authserver.entity
   configuration:
     map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
   global-config:
     db-config:
       id-type: auto
@@ -25,7 +26,11 @@ mybatis-plus:
       logic-delete-value: 1
       logic-not-delete-value: 0
 
-# JWT 配置
+wx:
+  miniapp:
+    appid: wx643be0518fa4339a
+    secret: 67f3e5d938e7eaae49b70960036bd04a
+
 jwt:
-  secret-key: your-secret-key-for-jwt-token-generation-must-be-long-enough
-  expiration: 86400000 # 24 hours
+  secret: learn-platform-20260326-1234567890
+  expire: 604800000

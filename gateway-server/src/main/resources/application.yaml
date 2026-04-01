@@ -47,7 +47,7 @@ spring:
         - id: note-server
           uri: lb://note-server
           predicates:
-            - Path=/api/note/**,/api/knowledge/**
+            - Path=/api/knowledge/**
           filters:
             - StripPrefix=1
 
@@ -86,10 +86,19 @@ jwt:
   secret: learn-platform-20260326-1234567890
   expire: 604800000
 
-# 不需要认证的路径
+# 不需要认证的路径（白名单）
 gateway:
   ignore:
     urls:
       - /api/auth/login
       - /api/auth/wxLogin
       - /api/auth/logout
+      - /api/auth/refreshToken
+      - /api/question/list
+      - /api/question/categories
+      - /api/question/random
+      - /api/question/count
+      - /api/question/count-by-category
+      - /api/knowledge/list
+      - /api/knowledge/categories
+      - /api/knowledge/count

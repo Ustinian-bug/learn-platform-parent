@@ -58,4 +58,14 @@ public interface UserService extends IService<User> {
      * 获取统计数据
      */
     long countTotal();
+
+    /**
+     * 获取当前登录用户信息（通过 userId）
+     */
+    UserVO getMyInfo(Long userId);
+
+    /**
+     * 更新当前登录用户信息
+     */
+    void updateMyInfo(Long userId, UserDTO dto);
 }
