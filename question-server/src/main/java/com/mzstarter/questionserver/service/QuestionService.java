@@ -5,6 +5,8 @@ import com.mzstarter.common.core.PageResult;
 import com.mzstarter.questionserver.entity.Question;
 import com.mzstarter.questionserver.entity.dto.QuestionDTO;
 import com.mzstarter.questionserver.entity.query.QuestionQuery;
+import com.mzstarter.questionserver.entity.dto.AnswerRecordDTO;
+import com.mzstarter.questionserver.entity.vo.AnswerResultVO;
 import com.mzstarter.questionserver.entity.vo.QuestionVO;
 
 import java.util.List;
@@ -64,6 +66,11 @@ public interface QuestionService extends IService<Question> {
      */
     List<CategoryCount> countByCategory();
     
+    /**
+     * 批量提交答题记录，返回答题结果统计
+     */
+    AnswerResultVO submitBatchAnswers(Long userId, List<AnswerRecordDTO> records);
+
     /**
      * 分类统计
      */

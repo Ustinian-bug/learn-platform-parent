@@ -5,16 +5,25 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mzstarter.common.core.PageResult;
 import com.mzstarter.common.exception.BusinessException;
+import com.mzstarter.questionserver.entity.AnswerRecord;
 import com.mzstarter.questionserver.entity.Question;
+import com.mzstarter.questionserver.entity.WrongBook;
+import com.mzstarter.questionserver.entity.dto.AnswerRecordDTO;
 import com.mzstarter.questionserver.entity.dto.QuestionDTO;
 import com.mzstarter.questionserver.entity.query.QuestionQuery;
+import com.mzstarter.questionserver.entity.vo.AnswerResultVO;
 import com.mzstarter.questionserver.entity.vo.QuestionVO;
+import com.mzstarter.questionserver.mapper.AnswerRecordMapper;
 import com.mzstarter.questionserver.mapper.QuestionMapper;
+import com.mzstarter.questionserver.mapper.WrongBookMapper;
 import com.mzstarter.questionserver.service.QuestionService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +33,11 @@ import java.util.stream.Collectors;
  * 题目Service实现
  */
 @Service
+@RequiredArgsConstructor
 public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> implements QuestionService {
+
+    private final AnswerRecordMapper answerRecordMapper;
+    private final WrongBookMapper wrongBookMapper;
 
     @Override
     public PageResult<QuestionVO> pageList(QuestionQuery query) {
@@ -167,6 +180,110 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
             question.setUseCount(question.getUseCount() + 1);
             updateById(question);
         }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public AnswerResultVO submitBatchAnswers(Long userId, List<AnswerRecordDTO> records) {
+        if (userId == null || records == null || records.isEmpty()) {
+            throw new BusinessException("参数错误");
+        }
+
+        AnswerResultVO result = new AnswerResultVO();
+        List<Long> wrongQuestionIds = new ArrayList<>();
+        int totalTime = 0;
+        int easyCorrect = 0, easyWrong = 0;
+        int mediumCorrect = 0, mediumWrong = 0;
+        int hardCorrect = 0, hardWrong = 0;
+
+        for (AnswerRecordDTO dto : records) {
+            Question question = getById(dto.getQuestionId());
+            if (question == null) continue;
+
+            // 写入答题记录
+            AnswerRecord record = new AnswerRecord();
+            record.setUserId(userId);
+            record.setQuestionId(dto.getQuestionId());
+            record.setQuestionType(question.getType());
+            record.setCategory(question.getCategory());
+            record.setUserAnswer(dto.getUserAnswer());
+            record.setCorrectAnswer(question.getAnswer());
+            record.setIsCorrect(dto.getIsCorrect());
+            record.setTimeCost(dto.getTimeCost() != null ? dto.getTimeCost() : 0);
+            record.setScore(dto.getIsCorrect() == 1 ? 100 : 0);
+            record.setExplanation(question.getExplanation());
+            record.setCreateTime(LocalDateTime.now());
+            record.setUpdateTime(LocalDateTime.now());
+            record.setDeleted(0);
+            answerRecordMapper.insert(record);
+
+            // 累计耗时
+            totalTime += (dto.getTimeCost() != null ? dto.getTimeCost() : 0);
+
+            if (dto.getIsCorrect() == 1) {
+                // 正确
+                if (question.getDifficulty() != null) {
+                    if (question.getDifficulty() == 1) easyCorrect++;
+                    else if (question.getDifficulty() == 2) mediumCorrect++;
+                    else if (question.getDifficulty() == 3) hardCorrect++;
+                }
+            } else {
+                // 错误：写入错题本
+                wrongQuestionIds.add(dto.getQuestionId());
+                if (question.getDifficulty() != null) {
+                    if (question.getDifficulty() == 1) easyWrong++;
+                    else if (question.getDifficulty() == 2) mediumWrong++;
+                    else if (question.getDifficulty() == 3) hardWrong++;
+                }
+
+                // 更新或插入错题本
+                LambdaQueryWrapper<WrongBook> wrapper = new LambdaQueryWrapper<>();
+                wrapper.eq(WrongBook::getUserId, userId)
+                        .eq(WrongBook::getQuestionId, dto.getQuestionId());
+                WrongBook exist = wrongBookMapper.selectOne(wrapper);
+                if (exist != null) {
+                    exist.setWrongCount(exist.getWrongCount() + 1);
+                    exist.setLastWrongTime(LocalDateTime.now());
+                    wrongBookMapper.updateById(exist);
+                } else {
+                    WrongBook wb = new WrongBook();
+                    wb.setUserId(userId);
+                    wb.setQuestionId(dto.getQuestionId());
+                    wb.setCategory(question.getCategory());
+                    wb.setWrongCount(1);
+                    wb.setLastWrongTime(LocalDateTime.now());
+                    wb.setMastered(0);
+                    wb.setCreateTime(LocalDateTime.now());
+                    wb.setUpdateTime(LocalDateTime.now());
+                    wb.setDeleted(0);
+                    wrongBookMapper.insert(wb);
+                }
+            }
+
+            // 增加题目使用次数
+            question.setUseCount(question.getUseCount() + 1);
+            updateById(question);
+        }
+
+        int correctCount = easyCorrect + mediumCorrect + hardCorrect;
+        int wrongCount = easyWrong + mediumWrong + hardWrong;
+        int total = correctCount + wrongCount;
+
+        result.setCorrectCount(correctCount);
+        result.setWrongCount(wrongCount);
+        result.setTotalCount(total);
+        result.setCorrectRate(total > 0 ? (int) Math.round(correctCount * 100.0 / total) : 0);
+        result.setTotalTime(totalTime);
+        result.setAvgTime(total > 0 ? totalTime / total : 0);
+        result.setEasyCorrect(easyCorrect);
+        result.setEasyWrong(easyWrong);
+        result.setMediumCorrect(mediumCorrect);
+        result.setMediumWrong(mediumWrong);
+        result.setHardCorrect(hardCorrect);
+        result.setHardWrong(hardWrong);
+        result.setWrongQuestionIds(wrongQuestionIds);
+
+        return result;
     }
 
     @Override

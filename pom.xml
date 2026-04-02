@@ -19,6 +19,7 @@
         <module>note-server</module>
         <module>question-server</module>
         <module>resource-server</module>
+        <module>ai-server</module>
     </modules>
 
     <properties>

@@ -2,8 +2,11 @@ package com.mzstarter.questionserver.controller;
 
 import com.mzstarter.common.core.PageResult;
 import com.mzstarter.common.core.R;
+import com.mzstarter.questionserver.entity.dto.AnswerRecordDTO;
+import com.mzstarter.questionserver.entity.dto.BatchAnswerDTO;
 import com.mzstarter.questionserver.entity.dto.QuestionDTO;
 import com.mzstarter.questionserver.entity.query.QuestionQuery;
+import com.mzstarter.questionserver.entity.vo.AnswerResultVO;
 import com.mzstarter.questionserver.entity.vo.QuestionVO;
 import com.mzstarter.questionserver.service.QuestionService;
 import lombok.RequiredArgsConstructor;
@@ -108,5 +111,18 @@ public class QuestionController {
     @GetMapping("/count-by-category")
     public R<List<QuestionService.CategoryCount>> countByCategory() {
         return R.ok(questionService.countByCategory());
+    }
+
+    /**
+     * 批量提交答题记录，返回答题结果统计
+     */
+    @PostMapping("/submit-batch")
+    public R<AnswerResultVO> submitBatch(@RequestBody BatchAnswerDTO dto) {
+        Long userId = com.mzstarter.common.context.UserContext.getUserId();
+        if (userId == null) {
+            userId = 0L; // 未登录也允许答题
+        }
+        AnswerResultVO result = questionService.submitBatchAnswers(userId, dto.getRecords());
+        return R.ok(result);
     }
 }

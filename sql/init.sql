@@ -166,3 +166,232 @@ INSERT IGNORE INTO `resource` (`id`, `name`, `url`, `type`, `size`, `uploader_id
 (3, 'MySQL 优化实战手册', 'https://example.com/doc/mysql.pdf', 'document', 3145728, 1, 'admin', 67, '数据库'),
 (4, 'Docker 快速入门', 'https://example.com/video/docker.mp4', 'video', 314572800, 1, 'admin', 45, 'DevOps'),
 (5, 'Java 面试题汇总', 'https://example.com/doc/java-interview.pdf', 'document', 2097152, 1, 'admin', 234, '后端开发');
+
+-- ============================================================
+-- 5. 收藏表（用户收藏知识文档、题目等）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `favorite` (
+  `id`          BIGINT   NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id`     BIGINT   NOT NULL COMMENT '用户 ID',
+  `target_type`  INT      NOT NULL COMMENT '目标类型: 1-知识文档 2-题目 3-资源',
+  `target_id`   BIGINT   NOT NULL COMMENT '目标 ID',
+  `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`     INT      DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_target` (`user_id`, `target_type`, `target_id`),
+  KEY `idx_user_id`    (`user_id`),
+  KEY `idx_target`     (`target_type`, `target_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='收藏表';
+
+-- ============================================================
+-- 6. 评论表（知识文档评论）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `comment` (
+  `id`           BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id`      BIGINT       NOT NULL COMMENT '用户 ID',
+  `user_name`    VARCHAR(50)  DEFAULT NULL COMMENT '用户名',
+  `user_avatar`  VARCHAR(500) DEFAULT NULL COMMENT '用户头像',
+  `target_type`  INT          NOT NULL COMMENT '目标类型: 1-知识文档 2-题目 3-资源',
+  `target_id`    BIGINT       NOT NULL COMMENT '目标 ID',
+  `parent_id`    BIGINT       DEFAULT 0    COMMENT '父评论 ID（0 表示一级评论）',
+  `content`      TEXT         NOT NULL COMMENT '评论内容',
+  `likes`        INT          DEFAULT 0    COMMENT '点赞数',
+  `reply_count`  INT          DEFAULT 0    COMMENT '回复数',
+  `status`       INT          DEFAULT 1    COMMENT '状态: 0-待审核 1-已发布 2-已删除',
+  `create_time`  DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  `update_time`  DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`      INT          DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_target`     (`target_type`, `target_id`),
+  KEY `idx_user_id`    (`user_id`),
+  KEY `idx_parent_id`  (`parent_id`),
+  KEY `idx_status`     (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='评论表';
+
+-- ============================================================
+-- 7. 学习记录表（记录用户学习进度）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `learning_record` (
+  `id`            BIGINT   NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id`       BIGINT   NOT NULL COMMENT '用户 ID',
+  `target_type`   INT      NOT NULL COMMENT '目标类型: 1-知识文档 2-题目 3-资源',
+  `target_id`     BIGINT   NOT NULL COMMENT '目标 ID',
+  `action_type`   INT      NOT NULL COMMENT '操作类型: 1-阅读 2-学习 3-下载 4-练习',
+  `duration`      INT      DEFAULT 0  COMMENT '学习时长（秒）',
+  `progress`      INT      DEFAULT 0  COMMENT '学习进度（百分比）',
+  `score`         INT      DEFAULT 0  COMMENT '得分/评分',
+  `remark`        VARCHAR(500) DEFAULT NULL COMMENT '备注',
+  `create_time`   DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `update_time`   DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`       INT      DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_user_id`    (`user_id`),
+  KEY `idx_target`     (`target_type`, `target_id`),
+  KEY `idx_action`     (`action_type`),
+  KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='学习记录表';
+
+-- ============================================================
+-- 8. 答题记录表（用户答题历史）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `answer_record` (
+  `id`            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id`       BIGINT       NOT NULL COMMENT '用户 ID',
+  `question_id`   BIGINT       NOT NULL COMMENT '题目 ID',
+  `question_type` INT          DEFAULT NULL COMMENT '题目类型',
+  `category`      VARCHAR(50)  DEFAULT NULL COMMENT '题目分类',
+  `user_answer`   TEXT         DEFAULT NULL COMMENT '用户答案',
+  `correct_answer` TEXT        DEFAULT NULL COMMENT '正确答案',
+  `is_correct`    INT          DEFAULT 0    COMMENT '是否正确: 0-错误 1-正确',
+  `time_cost`     INT          DEFAULT 0    COMMENT '耗时（秒）',
+  `score`         INT          DEFAULT 0    COMMENT '得分',
+  `explanation`   TEXT         DEFAULT NULL COMMENT '答案解析',
+  `create_time`   DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  `update_time`   DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`       INT          DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_user_id`     (`user_id`),
+  KEY `idx_question_id` (`question_id`),
+  KEY `idx_category`    (`category`),
+  KEY `idx_is_correct`  (`is_correct`),
+  KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='答题记录表';
+
+-- ============================================================
+-- 9. 错题本表（用户错题收集）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `wrong_book` (
+  `id`            BIGINT   NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id`       BIGINT   NOT NULL COMMENT '用户 ID',
+  `question_id`   BIGINT   NOT NULL COMMENT '题目 ID',
+  `category`      VARCHAR(50)  DEFAULT NULL COMMENT '题目分类',
+  `wrong_count`   INT      DEFAULT 1    COMMENT '错误次数',
+  `last_wrong_time` DATETIME DEFAULT NULL COMMENT '最后错误时间',
+  `mastered`      INT      DEFAULT 0    COMMENT '是否掌握: 0-未掌握 1-已掌握',
+  `note`          TEXT     DEFAULT NULL COMMENT '笔记',
+  `create_time`   DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `update_time`   DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`       INT      DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_question` (`user_id`, `question_id`),
+  KEY `idx_user_id`    (`user_id`),
+  KEY `idx_category`   (`category`),
+  KEY `idx_mastered`   (`mastered`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='错题本表';
+
+-- ============================================================
+-- 10. 消息通知表
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `message` (
+  `id`          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id`     BIGINT       NOT NULL COMMENT '用户 ID',
+  `title`       VARCHAR(200) NOT NULL COMMENT '消息标题',
+  `content`     TEXT         DEFAULT NULL COMMENT '消息内容',
+  `msg_type`    INT          DEFAULT 1    COMMENT '消息类型: 1-系统通知 2-互动消息 3-学习提醒',
+  `priority`    INT          DEFAULT 1    COMMENT '优先级: 1-普通 2-重要 3-紧急',
+  `is_read`     INT          DEFAULT 0    COMMENT '是否已读: 0-未读 1-已读',
+  `read_time`   DATETIME     DEFAULT NULL COMMENT '阅读时间',
+  `link_type`   VARCHAR(50)  DEFAULT NULL COMMENT '链接类型',
+  `link_id`     BIGINT       DEFAULT NULL COMMENT '链接目标 ID',
+  `create_time` DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  `update_time` DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`     INT          DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_user_id`   (`user_id`),
+  KEY `idx_msg_type`  (`msg_type`),
+  KEY `idx_is_read`   (`is_read`),
+  KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='消息通知表';
+
+-- ============================================================
+-- 11. 用户积分表
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `user_points` (
+  `id`             BIGINT   NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id`        BIGINT   NOT NULL COMMENT '用户 ID',
+  `total_points`   BIGINT   DEFAULT 0  COMMENT '总积分',
+  `used_points`    BIGINT   DEFAULT 0  COMMENT '已使用积分',
+  `available_points` BIGINT DEFAULT 0  COMMENT '可用积分',
+  `level`          INT      DEFAULT 1  COMMENT '等级',
+  `create_time`    DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `update_time`    DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`        INT      DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_id` (`user_id`),
+  KEY `idx_level`   (`level`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户积分表';
+
+-- 初始化默认用户积分数据
+INSERT IGNORE INTO `user_points` (`user_id`, `total_points`, `available_points`, `level`) 
+SELECT id, 100, 100, 1 FROM sys_user WHERE role = 2;
+
+-- ============================================================
+-- 12. 积分流水表
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `points_log` (
+  `id`          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id`     BIGINT       NOT NULL COMMENT '用户 ID',
+  `change_type` INT          NOT NULL COMMENT '变动类型: 1-获得 2-消费',
+  `reason`      VARCHAR(100) DEFAULT NULL COMMENT '变动原因',
+  `points`      BIGINT       NOT NULL COMMENT '变动积分',
+  `balance`     BIGINT       NOT NULL COMMENT '变动后余额',
+  `ref_type`    VARCHAR(50)  DEFAULT NULL COMMENT '关联类型',
+  `ref_id`      BIGINT       DEFAULT NULL COMMENT '关联 ID',
+  `create_time` DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  `deleted`     INT          DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_user_id`    (`user_id`),
+  KEY `idx_change_type` (`change_type`),
+  KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='积分流水表';
+
+-- ============================================================
+-- 初始测试数据
+-- ============================================================
+
+-- 添加收藏测试数据
+INSERT IGNORE INTO `favorite` (`user_id`, `target_type`, `target_id`) VALUES
+(2, 1, 1),  -- 用户 test 收藏了 Spring Boot 入门指南
+(2, 1, 2),  -- 用户 test 收藏了 Vue3 组合式 API
+(2, 2, 1);  -- 用户 test 收藏了 Spring Boot 题目
+
+-- 添加评论测试数据
+INSERT IGNORE INTO `comment` (`user_id`, `user_name`, `target_type`, `target_id`, `content`, `likes`, `status`) VALUES
+(2, 'test', 1, 1, '非常好的 Spring Boot 入门教程，讲解详细！', 5, 1),
+(2, 'test', 1, 2, 'Vue3 的组合式 API 确实比选项式更灵活', 3, 1),
+(1, 'admin', 1, 3, 'MySQL 索引优化很实用', 2, 1);
+
+-- 添加学习记录测试数据
+INSERT IGNORE INTO `learning_record` (`user_id`, `target_type`, `target_id`, `action_type`, `duration`, `progress`) VALUES
+(2, 1, 1, 2, 1800, 100),  -- 用户学习了 Spring Boot 教程，30 分钟，完成 100%
+(2, 1, 2, 2, 1200, 80),   -- 用户学习了 Vue3 教程，20 分钟，完成 80%
+(2, 2, 1, 4, 300, 100),   -- 用户练习了 Spring Boot 题目，5 分钟
+(2, 2, 2, 4, 180, 100);   -- 用户练习了 Vue3 题目，3 分钟
+
+-- 添加答题记录测试数据
+INSERT IGNORE INTO `answer_record` (`user_id`, `question_id`, `question_type`, `category`, `user_answer`, `correct_answer`, `is_correct`, `time_cost`) VALUES
+(2, 1, 1, '后端开发', 'A', 'A', 1, 30),    -- 答对
+(2, 2, 1, '前端开发', 'C', 'C', 1, 25),    -- 答对
+(2, 3, 2, '数据库', 'AB', 'AB', 1, 60),    -- 答对
+(2, 4, 3, '计算机基础', 'T', 'T', 1, 15),  -- 答对
+(2, 5, 4, '数据库', 'String、List、Hash、Set、ZSet', 'String、List、Hash、Set、ZSet', 1, 120); -- 答对
+
+-- 添加错题本测试数据
+INSERT IGNORE INTO `wrong_book` (`user_id`, `question_id`, `category`, `wrong_count`, `mastered`) VALUES
+(2, 8, '后端开发', 2, 0),  -- HashMap 题目错了 2 次，未掌握
+(2, 7, '计算机基础', 1, 1); -- TCP 握手题目错了 1 次，已掌握
+
+-- 添加消息通知测试数据
+INSERT IGNORE INTO `message` (`user_id`, `title`, `content`, `msg_type`, `priority`, `is_read`) VALUES
+(2, '欢迎加入学习平台', '欢迎来到学习平台，开始你的学习之旅吧！', 1, 2, 1),
+(2, '系统通知', '系统将于本周六凌晨 2:00-4:00 进行维护', 1, 3, 0),
+(2, '学习提醒', '你已经 3 天没有学习了，快来继续学习吧', 3, 1, 0);
+
+-- 添加积分流水测试数据
+INSERT IGNORE INTO `points_log` (`user_id`, `change_type`, `reason`, `points`, `balance`) VALUES
+(2, 1, '每日签到', 10, 10),
+(2, 1, '完成学习任务', 20, 30),
+(2, 1, '答题奖励', 15, 45),
+(2, 1, '发布笔记', 25, 70),
+(2, 1, '初始奖励', 30, 100);
