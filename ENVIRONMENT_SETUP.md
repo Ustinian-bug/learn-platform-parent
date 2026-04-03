@@ -2,28 +2,45 @@
 
 ## 🎯 快速开始
 
-### 一键启动（推荐）
+### 方式一：JAR 包方式（推荐⭐）
 
-#### Windows
-```batch
-# 开发环境
-startup.bat
+**生产环境和正式部署的标准方式**
 
-# 生产环境
-startup.bat prod
-```
-
-#### Linux/Mac
+#### 1. 构建项目
 ```bash
-# 开发环境
-chmod +x startup.sh
-./startup.sh
-
-# 生产环境
-./startup.sh prod
+mvn clean package -DskipTests
 ```
 
-### 手动启动单个服务
+#### 2. 复制 JAR 文件
+```bash
+mkdir jars
+cp auth-server/target/*.jar jars/auth-server.jar
+cp user-server/target/*.jar jars/user-server.jar
+cp question-server/target/*.jar jars/question-server.jar
+cp note-server/target/*.jar jars/note-server.jar
+cp resource-server/target/*.jar jars/resource-server.jar
+cp gateway-server/target/*.jar jars/gateway-server.jar
+```
+
+#### 3. 一键启动
+```bash
+# Linux/Mac
+chmod +x startup.sh
+./startup.sh              # 开发环境
+./startup.sh prod         # 生产环境
+
+# Windows
+startup.bat               # 开发环境
+startup.bat prod          # 生产环境
+```
+
+📖 **详细文档**: [JAR 包启动指南](JAR_STARTUP_GUIDE.md)
+
+---
+
+### 方式二：Maven 方式（开发调试）
+
+**适合本地开发和快速测试**
 
 ```bash
 # 开发环境
@@ -32,6 +49,8 @@ mvn spring-boot:run -pl user-server
 # 生产环境
 mvn spring-boot:run -pl user-server -Dspring-boot.run.profiles=prod
 ```
+
+或者在 IDEA 中直接运行各个服务的 Main 类。
 
 ## 📁 配置文件结构
 

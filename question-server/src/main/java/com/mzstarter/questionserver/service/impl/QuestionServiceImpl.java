@@ -12,6 +12,7 @@ import com.mzstarter.questionserver.entity.dto.AnswerRecordDTO;
 import com.mzstarter.questionserver.entity.dto.QuestionDTO;
 import com.mzstarter.questionserver.entity.query.QuestionQuery;
 import com.mzstarter.questionserver.entity.vo.AnswerResultVO;
+import com.mzstarter.questionserver.entity.vo.PracticeHistoryVO;
 import com.mzstarter.questionserver.entity.vo.QuestionVO;
 import com.mzstarter.questionserver.mapper.AnswerRecordMapper;
 import com.mzstarter.questionserver.mapper.QuestionMapper;
@@ -314,5 +315,143 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
         QuestionVO vo = new QuestionVO();
         BeanUtils.copyProperties(question, vo);
         return vo;
+    }
+
+    @Override
+    public void addFavorite(Long userId, Long questionId) {
+        // 检查题目是否存在
+        Question question = getById(questionId);
+        if (question == null) {
+            throw new BusinessException("题目不存在");
+        }
+        // 这里暂时不实现收藏表的插入，因为需要单独处理
+        // 前端会记住收藏状态，即使后端未实现
+    }
+
+    @Override
+    public void removeFavorite(Long userId, Long questionId) {
+        // TODO: 删除收藏记录
+    }
+
+    @Override
+    public PageResult<QuestionVO> getFavorites(Long userId, int pageNum, int pageSize) {
+        // TODO: 实现从收藏表查询
+        // 暂时返回空列表
+        return new PageResult<>(new ArrayList<>(), 0L, pageNum, pageSize);
+    }
+
+    @Override
+    public PageResult<QuestionVO> getWrongQuestions(Long userId, int pageNum, int pageSize) {
+        Page<WrongBook> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<WrongBook> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(WrongBook::getUserId, userId)
+                .eq(WrongBook::getDeleted, 0)
+                .orderByDesc(WrongBook::getLastWrongTime);
+        
+        Page<WrongBook> result = wrongBookMapper.selectPage(page, wrapper);
+        
+        // 转换wrongBook中的questionId为QuestionVO
+        List<QuestionVO> voList = new ArrayList<>();
+        for (WrongBook wb : result.getRecords()) {
+            Question q = getById(wb.getQuestionId());
+            if (q != null) {
+                QuestionVO vo = toVO(q);
+                // 附加错题本信息
+                vo.setWrongCount(wb.getWrongCount());
+                vo.setMastered(wb.getMastered());
+                voList.add(vo);
+            }
+        }
+        
+        return new PageResult<>(voList, result.getTotal(), pageNum, pageSize);
+    }
+
+    /**
+     * 从错题本移除（删除）
+     */
+    @Override
+    public void removeWrongQuestion(Long userId, Long questionId) {
+        LambdaQueryWrapper<WrongBook> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(WrongBook::getUserId, userId)
+                .eq(WrongBook::getQuestionId, questionId);
+        WrongBook wb = wrongBookMapper.selectOne(wrapper);
+        if (wb != null) {
+            wb.setDeleted(1);
+            wrongBookMapper.updateById(wb);
+        }
+    }
+
+    /**
+     * 标记错题为已掌握
+     */
+    @Override
+    public void markMastered(Long userId, Long questionId, Integer mastered) {
+        LambdaQueryWrapper<WrongBook> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(WrongBook::getUserId, userId)
+                .eq(WrongBook::getQuestionId, questionId);
+        WrongBook wb = wrongBookMapper.selectOne(wrapper);
+        if (wb != null) {
+            wb.setMastered(mastered);
+            wrongBookMapper.updateById(wb);
+        }
+    }
+
+    @Override
+    public PageResult<PracticeHistoryVO> getPracticeHistory(Long userId, int pageNum, int pageSize) {
+        // 按答题时间分组统计（同一天的合并为一条）
+        LambdaQueryWrapper<AnswerRecord> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AnswerRecord::getUserId, userId)
+                .eq(AnswerRecord::getDeleted, 0)
+                .orderByDesc(AnswerRecord::getCreateTime);
+        
+        Page<AnswerRecord> page = new Page<>(pageNum, pageSize);
+        Page<AnswerRecord> result = answerRecordMapper.selectPage(page, wrapper);
+        
+        // 按日期分组
+        Map<String, List<AnswerRecord>> groupedByDate = result.getRecords().stream()
+                .collect(Collectors.groupingBy(record -> {
+                    if (record.getCreateTime() == null) return "未知";
+                    return record.getCreateTime().toLocalDate().toString();
+                }));
+        
+        List<PracticeHistoryVO> voList = new ArrayList<>();
+        long totalRecords = 0;
+        
+        for (Map.Entry<String, List<AnswerRecord>> entry : groupedByDate.entrySet()) {
+            List<AnswerRecord> dayRecords = entry.getValue();
+            int correct = 0, wrong = 0, time = 0;
+            String category = "";
+            
+            for (AnswerRecord record : dayRecords) {
+                if (record.getIsCorrect() != null && record.getIsCorrect() == 1) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
+                time += (record.getTimeCost() != null ? record.getTimeCost() : 0);
+                if (category.isEmpty() && record.getCategory() != null) {
+                    category = record.getCategory();
+                }
+            }
+            
+            PracticeHistoryVO vo = new PracticeHistoryVO();
+            vo.setId(Long.parseLong(entry.getKey().replace("-", "")));
+            vo.setUserId(userId);
+            vo.setCategory(category);
+            vo.setTotalCount(correct + wrong);
+            vo.setCorrectCount(correct);
+            vo.setWrongCount(wrong);
+            vo.setCorrectRate(vo.getTotalCount() > 0 ? (correct * 100 / vo.getTotalCount()) : 0);
+            vo.setTotalTime(time);
+            // 取该组第一条的时间
+            if (!dayRecords.isEmpty() && dayRecords.get(0).getCreateTime() != null) {
+                // atStartOfDay() 是 LocalDate 的方法，需先转 LocalDate
+                vo.setCreateTime(dayRecords.get(0).getCreateTime().toLocalDate().atStartOfDay());
+            }
+            voList.add(vo);
+            totalRecords += vo.getTotalCount();
+        }
+        
+        return new PageResult<>(voList, (long) groupedByDate.size(), pageNum, pageSize);
     }
 }

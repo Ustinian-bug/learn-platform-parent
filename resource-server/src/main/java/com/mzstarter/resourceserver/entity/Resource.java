@@ -14,47 +14,43 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @TableName("resource")
 public class Resource extends BaseEntity {
-    
+
     @TableId(type = IdType.AUTO)
     private Long id;
-    
-    /**
-     * 资源名称
-     */
+
+    /** 资源名称 */
     private String name;
-    
-    /**
-     * 资源URL
-     */
+
+    /** 资源URL（访问路径） */
     private String url;
-    
-    /**
-     * 资源类型：video/document/image/other
-     */
+
+    /** 原始文件名 */
+    private String originalName;
+
+    /** 资源类型：video/document/image/other */
     private String type;
-    
-    /**
-     * 文件大小（字节）
-     */
+
+    /** 文件大小（字节） */
     private Long size;
-    
-    /**
-     * 上传者ID
-     */
+
+    /** 文件扩展名（小写，不含点） */
+    private String extension;
+
+    /** 上传者ID */
     private Long uploaderId;
-    
-    /**
-     * 上传者名称
-     */
+
+    /** 上传者名称 */
     private String uploaderName;
-    
-    /**
-     * 下载次数
-     */
+
+    /** 下载次数 */
     private Integer downloadCount;
-    
-    /**
-     * 分类
-     */
+
+    /** 分类 */
     private String category;
+
+    /** 描述 */
+    private String description;
+
+    /** 缩略图URL（图片/视频封面） */
+    private String thumbnail;
 }

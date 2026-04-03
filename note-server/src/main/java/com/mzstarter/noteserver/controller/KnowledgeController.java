@@ -47,14 +47,35 @@ public class KnowledgeController {
 
     /** 更新文档 */
     @PutMapping("/{id}")
-    public R<?> update(@PathVariable Long id, @RequestBody KnowledgeDTO dto) {
+    public R<?> update(
+            @PathVariable Long id,
+            @RequestHeader(value = AuthConstant.USER_ID_HEADER, required = false) String userIdStr,
+            @RequestBody KnowledgeDTO dto) {
+        // 权限校验：非作者不能编辑（admin 跳过）
+        KnowledgeVO existing = knowledgeService.getDetail(id);
+        if (userIdStr != null && existing.getAuthorId() != null) {
+            Long currentUserId = Long.parseLong(userIdStr);
+            if (!currentUserId.equals(existing.getAuthorId())) {
+                return R.fail(403, "无权编辑此文档");
+            }
+        }
         knowledgeService.updateKnowledge(id, dto);
         return R.ok();
     }
 
     /** 删除文档 */
     @DeleteMapping("/{id}")
-    public R<?> delete(@PathVariable Long id) {
+    public R<?> delete(
+            @PathVariable Long id,
+            @RequestHeader(value = AuthConstant.USER_ID_HEADER, required = false) String userIdStr) {
+        // 权限校验：非作者不能删除（admin 跳过）
+        KnowledgeVO existing = knowledgeService.getDetail(id);
+        if (userIdStr != null && existing.getAuthorId() != null) {
+            Long currentUserId = Long.parseLong(userIdStr);
+            if (!currentUserId.equals(existing.getAuthorId())) {
+                return R.fail(403, "无权删除此文档");
+            }
+        }
         knowledgeService.deleteKnowledge(id);
         return R.ok();
     }
@@ -73,6 +94,13 @@ public class KnowledgeController {
         return R.ok();
     }
 
+    /** 取消点赞 */
+    @PostMapping("/{id}/unlike")
+    public R<?> unlike(@PathVariable Long id) {
+        knowledgeService.unlike(id);
+        return R.ok();
+    }
+
     /** 获取所有分类 */
     @GetMapping("/categories")
     public R<List<String>> categories() {
@@ -83,6 +111,12 @@ public class KnowledgeController {
     @GetMapping("/count")
     public R<Long> count() {
         return R.ok(knowledgeService.countTotal());
+    }
+
+    /** 获取热门文档 */
+    @GetMapping("/hot")
+    public R<PageResult<KnowledgeVO>> hot(@RequestParam(defaultValue = "5") int limit) {
+        return R.ok(knowledgeService.getHotDocuments(limit));
     }
 
     /** 获取用户的文档列表 */
@@ -99,6 +133,8 @@ public class KnowledgeController {
             KnowledgeQuery query) {
         if (userIdStr == null) return R.fail(401, "未登录");
         query.setAuthorId(Long.parseLong(userIdStr));
+        // 查看自己的文档不受状态限制
+        query.setStatus(null);
         return R.ok(knowledgeService.pageList(query));
     }
 }

@@ -74,6 +74,14 @@ spring:
 
   application:
     name: gateway-server
+  # Redis 配置（WebFlux 环境）
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      password: 123456
+      database: 6
+      timeout: 5000ms
 
 management:
   endpoints:
@@ -86,14 +94,11 @@ jwt:
   secret: learn-platform-20260326-1234567890
   expire: 604800000
 
-# 不需要认证的路径（白名单）
+# 不需要认证的路径（白名单）- 使用 Ant 风格匹配
 gateway:
   ignore:
     urls:
-      - /api/auth/login
-      - /api/auth/wxLogin
-      - /api/auth/logout
-      - /api/auth/refreshToken
+      - /api/auth/**
       - /api/question/list
       - /api/question/categories
       - /api/question/random
@@ -102,3 +107,11 @@ gateway:
       - /api/knowledge/list
       - /api/knowledge/categories
       - /api/knowledge/count
+      - /api/knowledge/hot
+      - /api/knowledge/*
+      - /api/resource/list
+      - /api/resource/categories
+      - /api/resource/types
+      - /api/resource/count
+      - /api/resource/stats
+      - /api/resource/uploads/**

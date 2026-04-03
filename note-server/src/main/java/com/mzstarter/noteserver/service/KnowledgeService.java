@@ -55,6 +55,11 @@ public interface KnowledgeService extends IService<Knowledge> {
     void like(Long id);
     
     /**
+     * 取消点赞
+     */
+    void unlike(Long id);
+    
+    /**
      * 获取所有分类
      */
     List<String> getAllCategories();
@@ -68,4 +73,9 @@ public interface KnowledgeService extends IService<Knowledge> {
      * 获取用户的文档列表
      */
     PageResult<KnowledgeVO> getUserKnowledge(Long userId, KnowledgeQuery query);
+
+    /**
+     * 获取热门文档（按浏览量或点赞数排序）
+     */
+    PageResult<KnowledgeVO> getHotDocuments(int limit);
 }

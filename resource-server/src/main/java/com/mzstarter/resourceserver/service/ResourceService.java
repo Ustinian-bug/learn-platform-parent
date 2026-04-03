@@ -6,8 +6,10 @@ import com.mzstarter.resourceserver.entity.Resource;
 import com.mzstarter.resourceserver.entity.dto.ResourceDTO;
 import com.mzstarter.resourceserver.entity.query.ResourceQuery;
 import com.mzstarter.resourceserver.entity.vo.ResourceVO;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 资源Service
@@ -25,9 +27,14 @@ public interface ResourceService extends IService<Resource> {
     ResourceVO getDetail(Long id);
     
     /**
-     * 新增资源
+     * 新增资源（手动添加）
      */
     Long addResource(ResourceDTO dto);
+    
+    /**
+     * 上传资源文件（自动识别类型和大小）
+     */
+    Map<String, Object> uploadResource(MultipartFile file, String category, Long uploaderId, String uploaderName);
     
     /**
      * 更新资源
@@ -62,5 +69,5 @@ public interface ResourceService extends IService<Resource> {
     /**
      * 获取资源统计（按类型分组）
      */
-    Object getStats();
+    Map<String, Object> getStats();
 }

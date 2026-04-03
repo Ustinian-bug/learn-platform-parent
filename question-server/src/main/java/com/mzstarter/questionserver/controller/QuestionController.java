@@ -8,6 +8,7 @@ import com.mzstarter.questionserver.entity.dto.QuestionDTO;
 import com.mzstarter.questionserver.entity.query.QuestionQuery;
 import com.mzstarter.questionserver.entity.vo.AnswerResultVO;
 import com.mzstarter.questionserver.entity.vo.QuestionVO;
+import com.mzstarter.questionserver.entity.vo.PracticeHistoryVO;
 import com.mzstarter.questionserver.service.QuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -124,5 +125,124 @@ public class QuestionController {
         }
         AnswerResultVO result = questionService.submitBatchAnswers(userId, dto.getRecords());
         return R.ok(result);
+    }
+
+    /**
+     * 收藏题目
+     */
+    @PostMapping("/favorite")
+    public R<?> addFavorite(@RequestBody FavoriteDTO dto) {
+        Long userId = com.mzstarter.common.context.UserContext.getUserId();
+        if (userId == null) {
+            return R.fail("请先登录");
+        }
+        questionService.addFavorite(userId, dto.getQuestionId());
+        return R.ok();
+    }
+
+    /**
+     * 取消收藏
+     */
+    @PostMapping("/favorite/remove")
+    public R<?> removeFavorite(@RequestBody FavoriteDTO dto) {
+        Long userId = com.mzstarter.common.context.UserContext.getUserId();
+        if (userId == null) {
+            return R.fail("请先登录");
+        }
+        questionService.removeFavorite(userId, dto.getQuestionId());
+        return R.ok();
+    }
+
+    /**
+     * 获取用户收藏列表
+     */
+    @GetMapping("/favorites")
+    public R<PageResult<QuestionVO>> getFavorites(
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "15") int pageSize) {
+        Long userId = com.mzstarter.common.context.UserContext.getUserId();
+        if (userId == null) {
+            return R.fail("请先登录");
+        }
+        return R.ok(questionService.getFavorites(userId, pageNum, pageSize));
+    }
+
+    /**
+     * 获取用户错题列表
+     */
+    @GetMapping("/wrong")
+    public R<PageResult<QuestionVO>> getWrongQuestions(
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "15") int pageSize) {
+        Long userId = com.mzstarter.common.context.UserContext.getUserId();
+        if (userId == null) {
+            return R.fail("请先登录");
+        }
+        return R.ok(questionService.getWrongQuestions(userId, pageNum, pageSize));
+    }
+
+    /**
+     * 从错题本移除
+     */
+    @PostMapping("/wrong/remove")
+    public R<?> removeWrongQuestion(@RequestBody WrongQuestionDTO dto) {
+        Long userId = com.mzstarter.common.context.UserContext.getUserId();
+        if (userId == null) {
+            return R.fail("请先登录");
+        }
+        questionService.removeWrongQuestion(userId, dto.getQuestionId());
+        return R.ok();
+    }
+
+    /**
+     * 标记错题为已掌握/未掌握
+     */
+    @PostMapping("/wrong/master")
+    public R<?> markMastered(@RequestBody MasteredDTO dto) {
+        Long userId = com.mzstarter.common.context.UserContext.getUserId();
+        if (userId == null) {
+            return R.fail("请先登录");
+        }
+        questionService.markMastered(userId, dto.getQuestionId(), dto.getMastered());
+        return R.ok();
+    }
+
+    /**
+     * 获取用户答题历史
+     */
+    @GetMapping("/history")
+    public R<PageResult<PracticeHistoryVO>> getPracticeHistory(
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "15") int pageSize) {
+        Long userId = com.mzstarter.common.context.UserContext.getUserId();
+        if (userId == null) {
+            return R.fail("请先登录");
+        }
+        return R.ok(questionService.getPracticeHistory(userId, pageNum, pageSize));
+    }
+
+    /**
+     * 收藏请求DTO
+     */
+    @lombok.Data
+    public static class FavoriteDTO {
+        private Long questionId;
+    }
+
+    /**
+     * 错题移除DTO
+     */
+    @lombok.Data
+    public static class WrongQuestionDTO {
+        private Long questionId;
+    }
+
+    /**
+     * 错题掌握状态DTO
+     */
+    @lombok.Data
+    public static class MasteredDTO {
+        private Long questionId;
+        private Integer mastered;
     }
 }

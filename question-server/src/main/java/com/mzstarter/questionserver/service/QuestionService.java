@@ -8,6 +8,7 @@ import com.mzstarter.questionserver.entity.query.QuestionQuery;
 import com.mzstarter.questionserver.entity.dto.AnswerRecordDTO;
 import com.mzstarter.questionserver.entity.vo.AnswerResultVO;
 import com.mzstarter.questionserver.entity.vo.QuestionVO;
+import com.mzstarter.questionserver.entity.vo.PracticeHistoryVO;
 
 import java.util.List;
 
@@ -70,6 +71,41 @@ public interface QuestionService extends IService<Question> {
      * 批量提交答题记录，返回答题结果统计
      */
     AnswerResultVO submitBatchAnswers(Long userId, List<AnswerRecordDTO> records);
+
+    /**
+     * 收藏题目
+     */
+    void addFavorite(Long userId, Long questionId);
+
+    /**
+     * 取消收藏
+     */
+    void removeFavorite(Long userId, Long questionId);
+
+    /**
+     * 获取用户收藏列表
+     */
+    PageResult<QuestionVO> getFavorites(Long userId, int pageNum, int pageSize);
+
+    /**
+     * 获取用户错题列表
+     */
+    PageResult<QuestionVO> getWrongQuestions(Long userId, int pageNum, int pageSize);
+
+    /**
+     * 从错题本移除
+     */
+    void removeWrongQuestion(Long userId, Long questionId);
+
+    /**
+     * 标记错题为已掌握
+     */
+    void markMastered(Long userId, Long questionId, Integer mastered);
+
+    /**
+     * 获取用户答题历史
+     */
+    PageResult<PracticeHistoryVO> getPracticeHistory(Long userId, int pageNum, int pageSize);
 
     /**
      * 分类统计

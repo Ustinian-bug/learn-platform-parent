@@ -13,12 +13,14 @@ import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.util.StringUtils;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * 网关统一鉴权过滤器
@@ -27,6 +29,7 @@ import java.util.Arrays;
 public class AuthGatewayFilter implements GlobalFilter, Ordered {
 
     private final JwtUtil jwtUtil;
+    private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
     public AuthGatewayFilter(JwtUtil jwtUtil) {
         this.jwtUtil = jwtUtil;
@@ -38,8 +41,8 @@ public class AuthGatewayFilter implements GlobalFilter, Ordered {
         String path = request.getPath().toString();
         ServerHttpResponse response = exchange.getResponse();
 
-        // 1. 白名单直接放行
-        if (Arrays.asList(AuthConstant.WHITE_LIST).contains(path)) {
+        // 1. 白名单放行（使用 Ant 风格路径匹配，兼容带 query params 的 URL）
+        if (isWhiteListed(path)) {
             return chain.filter(exchange);
         }
 
@@ -55,13 +58,6 @@ public class AuthGatewayFilter implements GlobalFilter, Ordered {
             Long userId = jwtUtil.getUserId(token);
             loginUser = new LoginUser();
             loginUser.setUserId(userId);
-
-            // ===================== 扩展 =====================
-            // 真实项目：通过 userId 调用 user-server 获取 roles + perms
-            // 这里先默认给用户角色
-            // loginUser.setRoles(List.of("user"));
-            // loginUser.setPerms(List.of("note:list","note:add"));
-
         } catch (Exception e) {
             return unauthorized(response, "token无效或已过期");
         }
@@ -69,11 +65,21 @@ public class AuthGatewayFilter implements GlobalFilter, Ordered {
         // 4. 把用户信息放入请求头，透传给下游微服务
         ServerHttpRequest build = request.mutate()
                 .header(AuthConstant.USER_ID_HEADER, loginUser.getUserId().toString())
-                // .header(AuthConstant.ROLES_HEADER, JsonUtil.toJson(loginUser.getRoles()))
-                // .header(AuthConstant.PERMS_HEADER, JsonUtil.toJson(loginUser.getPerms()))
                 .build();
 
         return chain.filter(exchange.mutate().request(build).build());
+    }
+
+    /**
+     * 使用 Ant 风格路径匹配检查白名单
+     */
+    private boolean isWhiteListed(String path) {
+        for (String pattern : AuthConstant.WHITE_LIST) {
+            if (pathMatcher.match(pattern, path)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

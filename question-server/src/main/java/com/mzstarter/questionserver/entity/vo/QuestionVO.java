@@ -21,4 +21,7 @@ public class QuestionVO {
     private String explanation;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
+    // 错题本附加字段
+    private Integer wrongCount;
+    private Integer mastered;
 }
