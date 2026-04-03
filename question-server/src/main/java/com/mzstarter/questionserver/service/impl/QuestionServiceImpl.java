@@ -454,4 +454,48 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
         
         return new PageResult<>(voList, (long) groupedByDate.size(), pageNum, pageSize);
     }
+
+    @Override
+    public PageResult<AnswerRecordDetailVO> getAnswerRecordDetails(Long userId, Integer isCorrect, int pageNum, int pageSize) {
+        Page<AnswerRecordDetailVO> page = new Page<>(pageNum, pageSize);
+        
+        // 使用自定义 SQL 查询
+        LambdaQueryWrapper<AnswerRecord> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AnswerRecord::getUserId, userId)
+               .eq(AnswerRecord::getDeleted, 0);
+        
+        if (isCorrect != null) {
+            wrapper.eq(AnswerRecord::getIsCorrect, isCorrect);
+        }
+        wrapper.orderByDesc(AnswerRecord::getCreateTime);
+        
+        Page<AnswerRecord> result = answerRecordMapper.selectPage(page, wrapper);
+        
+        // 转换为 VO
+        List<AnswerRecordDetailVO> voList = result.getRecords().stream().map(ar -> {
+            AnswerRecordDetailVO vo = new AnswerRecordDetailVO();
+            vo.setId(ar.getId());
+            vo.setUserId(ar.getUserId());
+            vo.setQuestionId(ar.getQuestionId());
+            vo.setUserAnswer(ar.getUserAnswer());
+            vo.setCorrectAnswer(ar.getCorrectAnswer());
+            vo.setIsCorrect(ar.getIsCorrect());
+            vo.setTimeCost(ar.getTimeCost());
+            vo.setScore(ar.getScore());
+            vo.setExplanation(ar.getExplanation());
+            vo.setCreateTime(ar.getCreateTime());
+            
+            // 查询题目信息
+            Question q = getById(ar.getQuestionId());
+            if (q != null) {
+                vo.setQuestionContent(q.getContent());
+                vo.setQuestionType(q.getType());
+                vo.setCategory(q.getCategory());
+            }
+            
+            return vo;
+        }).collect(Collectors.toList());
+        
+        return new PageResult<>(voList, result.getTotal(), pageNum, pageSize);
+    }
 }

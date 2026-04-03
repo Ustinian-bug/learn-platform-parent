@@ -108,6 +108,11 @@ public interface QuestionService extends IService<Question> {
     PageResult<PracticeHistoryVO> getPracticeHistory(Long userId, int pageNum, int pageSize);
 
     /**
+     * 获取用户答题记录明细（每道题的作答详情）
+     */
+    PageResult<AnswerRecordDetailVO> getAnswerRecordDetails(Long userId, Integer isCorrect, int pageNum, int pageSize);
+
+    /**
      * 分类统计
      */
     class CategoryCount {

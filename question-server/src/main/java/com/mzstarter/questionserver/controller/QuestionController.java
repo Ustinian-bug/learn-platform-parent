@@ -6,6 +6,7 @@ import com.mzstarter.questionserver.entity.dto.AnswerRecordDTO;
 import com.mzstarter.questionserver.entity.dto.BatchAnswerDTO;
 import com.mzstarter.questionserver.entity.dto.QuestionDTO;
 import com.mzstarter.questionserver.entity.query.QuestionQuery;
+import com.mzstarter.questionserver.entity.vo.AnswerRecordDetailVO;
 import com.mzstarter.questionserver.entity.vo.AnswerResultVO;
 import com.mzstarter.questionserver.entity.vo.QuestionVO;
 import com.mzstarter.questionserver.entity.vo.PracticeHistoryVO;
@@ -219,6 +220,21 @@ public class QuestionController {
             return R.fail("请先登录");
         }
         return R.ok(questionService.getPracticeHistory(userId, pageNum, pageSize));
+    }
+
+    /**
+     * 获取用户答题记录明细（每道题的作答详情）
+     */
+    @GetMapping("/records")
+    public R<PageResult<AnswerRecordDetailVO>> getAnswerRecords(
+            @RequestParam(required = false) Integer isCorrect,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "20") int pageSize) {
+        Long userId = com.mzstarter.common.context.UserContext.getUserId();
+        if (userId == null) {
+            return R.fail("请先登录");
+        }
+        return R.ok(questionService.getAnswerRecordDetails(userId, isCorrect, pageNum, pageSize));
     }
 
     /**
