@@ -11,6 +11,7 @@ import com.mzstarter.questionserver.entity.WrongBook;
 import com.mzstarter.questionserver.entity.dto.AnswerRecordDTO;
 import com.mzstarter.questionserver.entity.dto.QuestionDTO;
 import com.mzstarter.questionserver.entity.query.QuestionQuery;
+import com.mzstarter.questionserver.entity.vo.AnswerRecordDetailVO;
 import com.mzstarter.questionserver.entity.vo.AnswerResultVO;
 import com.mzstarter.questionserver.entity.vo.PracticeHistoryVO;
 import com.mzstarter.questionserver.entity.vo.QuestionVO;
@@ -457,9 +458,9 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
 
     @Override
     public PageResult<AnswerRecordDetailVO> getAnswerRecordDetails(Long userId, Integer isCorrect, int pageNum, int pageSize) {
-        Page<AnswerRecordDetailVO> page = new Page<>(pageNum, pageSize);
+        // 使用 AnswerRecord 的 Page（因为 mapper 查询的是 AnswerRecord）
+        Page<AnswerRecord> page = new Page<>(pageNum, pageSize);
         
-        // 使用自定义 SQL 查询
         LambdaQueryWrapper<AnswerRecord> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(AnswerRecord::getUserId, userId)
                .eq(AnswerRecord::getDeleted, 0);
@@ -489,7 +490,7 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
             Question q = getById(ar.getQuestionId());
             if (q != null) {
                 vo.setQuestionContent(q.getContent());
-                vo.setQuestionType(q.getType());
+                vo.setQuestionType(String.valueOf(q.getType()));
                 vo.setCategory(q.getCategory());
             }
             

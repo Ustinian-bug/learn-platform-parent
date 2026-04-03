@@ -6,6 +6,7 @@ import com.mzstarter.questionserver.entity.Question;
 import com.mzstarter.questionserver.entity.dto.QuestionDTO;
 import com.mzstarter.questionserver.entity.query.QuestionQuery;
 import com.mzstarter.questionserver.entity.dto.AnswerRecordDTO;
+import com.mzstarter.questionserver.entity.vo.AnswerRecordDetailVO;
 import com.mzstarter.questionserver.entity.vo.AnswerResultVO;
 import com.mzstarter.questionserver.entity.vo.QuestionVO;
 import com.mzstarter.questionserver.entity.vo.PracticeHistoryVO;
