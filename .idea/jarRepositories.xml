@@ -7,9 +7,14 @@
       <option name="url" value="https://maven.aliyun.com/repository/public" />
     </remote-repository>
     <remote-repository>
-      <option name="id" value="nexus-soubyte-releases" />
-      <option name="name" value="nexus-soubyte-releases" />
-      <option name="url" value="https://maven.aliyun.com/repository/public" />
+      <option name="id" value="central" />
+      <option name="name" value="Central Repository" />
+      <option name="url" value="https://repo.maven.apache.org/maven2" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="sonatype-releases" />
+      <option name="name" value="sonatype-releases" />
+      <option name="url" value="http://110.42.49.48:65002/repository/maven-public/" />
     </remote-repository>
     <remote-repository>
       <option name="id" value="sonatype-releases" />
@@ -22,9 +27,39 @@
       <option name="url" value="https://repo1.maven.org/maven2" />
     </remote-repository>
     <remote-repository>
+      <option name="id" value="central" />
+      <option name="name" value="Central Repository" />
+      <option name="url" value="http://110.42.49.48:65002/repository/maven-public/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="nexus-soubyte-snapshots" />
+      <option name="name" value="nexus-soubyte-snapshots" />
+      <option name="url" value="http://110.42.49.48:65002/repository/maven-public/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="nexus-soubyte-releases" />
+      <option name="name" value="nexus-soubyte-releases" />
+      <option name="url" value="http://110.42.49.48:65002/repository/maven-public/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="nexus-soubyte-releases" />
+      <option name="name" value="nexus-soubyte-releases" />
+      <option name="url" value="https://maven.aliyun.com/repository/public" />
+    </remote-repository>
+    <remote-repository>
       <option name="id" value="jboss.community" />
       <option name="name" value="JBoss Community repository" />
       <option name="url" value="https://repository.jboss.org/nexus/content/repositories/public/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="central" />
+      <option name="name" value="central" />
+      <option name="url" value="http://110.42.49.48:65002/repository/maven-public/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="sonatype-snapshots" />
+      <option name="name" value="sonatype-snapshots" />
+      <option name="url" value="http://110.42.49.48:65002/repository/maven-public/" />
     </remote-repository>
     <remote-repository>
       <option name="id" value="central" />
